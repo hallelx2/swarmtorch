@@ -126,7 +126,7 @@ class GA(SwarmOptimizer):
         crossed = self._crossover(selected)
         mutated = self._mutate(crossed)
 
-        # Replace worst individuals with elite
+        # Inject elite into the new population (overwrites first positions)
         self.population = mutated
         self.population[: self.elitism] = elite
 

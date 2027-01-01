@@ -6,9 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - **GWO origin bias bug**: Fixed beta/delta leaders staying at zero. The update conditions incorrectly compared against the just-updated alpha fitness, preventing beta/delta from ever updating. Leaders are now selected from the combined pool of current population and previous leaders.
-- **Jaya worst position bug**: Fixed worst_fitness initialization from +inf to -inf, so the worst position now actually updates each generation.
+- **Jaya (JY and JSO)**: Each iteration now uses the current population's best and worst, the Rao (2016) update `X' = X + r1*(best - |X|) - r2*(worst - |X|)`, and greedy acceptance. A separate global best is kept for the model weights. JY and JSO also accept `lower_bound`/`upper_bound`.
 - **DE double evaluation bug**: DE was re-evaluating the entire population every generation in addition to trial vectors. Now survivors retain their fitness values, reducing evaluations from ~2N to N per generation (after initial evaluation).
-- **GA best retention bug**: GA was loading weights from an unevaluated new population. Added elitism (default=1) to preserve best solutions, and the model now always loads the globally best weights found.
+- **GA best retention bug**: GA was loading weights from an unevaluated new population. Added elitism (default=1) to preserve best solutions, and the model now always loads the globally best weights found. Elites overwrite the first offspring slots.
 - **Hard-coded 1000-iteration schedules**: Added `max_iter` parameter to ~15 algorithms (GWO, WOA, HHO, SSA, SineCosine, MFO, PFA, FDA, Coati, Salp, AOA, DVBA, GOA, IGWO, IWOA, ACGWO) so control parameters decay properly for any run length.
 
 ### Added

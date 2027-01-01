@@ -15,7 +15,7 @@ from torch import nn
 from swarmtorch import DE, GA, GWO, HHO, PSO, SSA, WOA
 from swarmtorch.bio_inspired.model_training.sine_cosine import MFO, SineCosine
 from swarmtorch.evolutionary.model_training.cem import FDA, PFA
-from swarmtorch.hybrid.model_training.cat import Coati
+from swarmtorch.hybrid.model_training.cat import JSO, Coati
 from swarmtorch.swarm.model_training.cuckoo import Salp
 from swarmtorch.swarm.model_training.remaining import (
     ACGWO,
@@ -120,10 +120,15 @@ class TestGWOCorrectness:
 
 
 class TestJayaCorrectness:
-    """Tests for Jaya algorithm correctness."""
+    """Tests for Jaya algorithm correctness.
 
-    def test_jaya_worst_position_updates(self):
-        """Jaya's worst position should update from the initial zero vector."""
+    Per Rao (2016), Jaya uses the CURRENT population's best and worst each iteration,
+    with greedy acceptance (keep candidate only if it improves). The global best is
+    tracked separately for model weights.
+    """
+
+    def test_jaya_current_best_worst_tracked(self):
+        """Jaya should track current population's best and worst each iteration."""
         model = SimpleModel(d=5)
         optimizer = JY(model.parameters(), swarm_size=10)
 
@@ -134,30 +139,150 @@ class TestJayaCorrectness:
         for _ in range(5):
             optimizer.step(closure)
 
-        # Worst position should not be zero - it should track the actual worst
-        worst_norm = optimizer.worst_position.norm().item()
-        assert worst_norm > 1e-6, (
-            "Jaya's worst_position should update from zero to track actual worst solution"
+        # current_best_position and current_worst_position should be set
+        assert hasattr(optimizer, "current_best_position"), (
+            "Jaya should track current_best_position"
+        )
+        assert hasattr(optimizer, "current_worst_position"), (
+            "Jaya should track current_worst_position"
+        )
+        # After a step, current best/worst must match the current population
+        best_idx = torch.argmin(optimizer.fitness)
+        worst_idx = torch.argmax(optimizer.fitness)
+        assert torch.allclose(
+            optimizer.current_best_position, optimizer.positions[best_idx]
+        ), "current_best_position should be the best member of the current population"
+        assert torch.allclose(
+            optimizer.current_worst_position, optimizer.positions[worst_idx]
+        ), "current_worst_position should be the worst member of the current population"
+
+    def test_jaya_worst_fitness_can_decrease(self):
+        """Jaya's current worst fitness can decrease as the population improves.
+
+        This test verifies that worst tracks the CURRENT population, not all-time.
+        As the population improves (converges toward the optimum), even the worst
+        individual should get better, so worst_fitness should decrease over time.
+        """
+        torch.manual_seed(42)
+        model = SimpleModel(d=5)
+        optimizer = JY(model.parameters(), swarm_size=20)
+
+        def closure():
+            return model(torch.zeros(5))
+
+        # Record worst fitness over iterations
+        worst_fitness_history = []
+        for _ in range(20):
+            optimizer.step(closure)
+            # Worst of the CURRENT population, not an all-time record
+            worst_idx = torch.argmax(optimizer.fitness)
+            assert torch.allclose(
+                optimizer.current_worst_position, optimizer.positions[worst_idx]
+            ), "worst must be recomputed from the current population each iteration"
+            worst_fitness_history.append(optimizer.fitness[worst_idx].item())
+
+        # The worst fitness should decrease at least once as population improves
+        # (If it only ever increases, we're tracking all-time worst, not current)
+        decreases = sum(
+            1 for i in range(1, len(worst_fitness_history))
+            if worst_fitness_history[i] < worst_fitness_history[i - 1]
+        )
+        assert decreases > 0, (
+            f"Jaya's worst fitness should decrease at least once as population improves. "
+            f"History: {worst_fitness_history}"
         )
 
-    def test_jaya_worst_fitness_updates(self):
-        """Jaya's worst_fitness should track the actual worst in the population."""
+    def test_jaya_greedy_acceptance(self):
+        """Jaya should use greedy acceptance: keep candidate only if better."""
+        torch.manual_seed(123)
         model = SimpleModel(d=5)
         optimizer = JY(model.parameters(), swarm_size=10)
 
         def closure():
             return model(torch.zeros(5))
 
-        # Run a few iterations
+        # Run iterations and verify individual fitness never gets worse
+        optimizer.step(closure)  # Initialize fitness
+        prev_fitness = optimizer.fitness.clone()
+
+        for _ in range(10):
+            optimizer.step(closure)
+            # Each individual's fitness should never get worse (greedy acceptance)
+            for i in range(optimizer.swarm_size):
+                assert optimizer.fitness[i] <= prev_fitness[i] + 1e-6, (
+                    f"Jaya greedy acceptance violated: individual {i} got worse "
+                    f"({prev_fitness[i].item()} -> {optimizer.fitness[i].item()})"
+                )
+            prev_fitness = optimizer.fitness.clone()
+
+    def test_jaya_global_best_tracked_separately(self):
+        """Jaya's global best should be tracked separately from current best."""
+        torch.manual_seed(456)
+        model = SimpleModel(d=5)
+        optimizer = JY(model.parameters(), swarm_size=10)
+
+        def closure():
+            return model(torch.zeros(5))
+
+        # Run several iterations
+        best_fitness_history = []
+        for _ in range(10):
+            optimizer.step(closure)
+            best_fitness_history.append(optimizer.best_fitness.item())
+
+        # Global best should only ever decrease (never get worse)
+        for i in range(1, len(best_fitness_history)):
+            assert best_fitness_history[i] <= best_fitness_history[i - 1] + 1e-6, (
+                f"Global best should never get worse: "
+                f"{best_fitness_history[i - 1]} -> {best_fitness_history[i]}"
+            )
+
+    def test_jaya_accepts_bounds(self):
+        """JY should accept lower_bound/upper_bound like the other algorithms."""
+        model = SimpleModel(d=5)
+        optimizer = JY(
+            model.parameters(),
+            swarm_size=10,
+            lower_bound=-1.0,
+            upper_bound=1.0,
+            init_strategy="uniform",
+        )
+
+        def closure():
+            return model(torch.zeros(5))
+
         for _ in range(5):
             optimizer.step(closure)
 
-        # Worst fitness should not be -inf (the initial value)
-        assert optimizer.worst_fitness.item() > float("-inf"), (
-            "Jaya's worst_fitness should update from -inf"
+        assert optimizer.positions.min().item() >= -1.0 - 1e-6
+        assert optimizer.positions.max().item() <= 1.0 + 1e-6
+
+    def test_jso_worst_tracks_current_population(self):
+        """JSO is a second Jaya implementation and must use the current worst too."""
+        torch.manual_seed(7)
+        model = SimpleModel(d=5)
+        optimizer = JSO(model.parameters(), swarm_size=16)
+
+        def closure():
+            return model(torch.zeros(5))
+
+        worst_fitness_history = []
+        for _ in range(15):
+            optimizer.step(closure)
+            worst_idx = torch.argmax(optimizer.fitness)
+            assert torch.allclose(
+                optimizer.current_worst_position, optimizer.positions[worst_idx]
+            )
+            worst_fitness_history.append(optimizer.fitness[worst_idx].item())
+
+        decreases = sum(
+            1
+            for i in range(1, len(worst_fitness_history))
+            if worst_fitness_history[i] < worst_fitness_history[i - 1]
         )
-        assert optimizer.worst_fitness.item() != float("inf"), (
-            "Jaya's worst_fitness should not be +inf"
+        assert decreases > 0, (
+            f"JSO worst fitness should decrease as the current population improves. "
+            f"History: {worst_fitness_history}"
         )
 
 
