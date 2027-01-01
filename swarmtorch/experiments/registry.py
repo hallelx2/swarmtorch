@@ -35,13 +35,12 @@ from swarmtorch.baselines.training import (
     RMSpropBaseline,
     SGDBaseline,
 )
-from swarmtorch.evolutionary.model_training import CA, CEM, CMAES
 from swarmtorch.bio_inspired.model_training import SineCosine
+from swarmtorch.evolutionary.model_training import CA, CEM, CMAES
 from swarmtorch.human_based.model_training import TLBO
 from swarmtorch.hybrid.model_training import Gorilla
 from swarmtorch.physics.model_training import FPA
 from swarmtorch.swarm.model_training import PSO
-
 
 # Twelve algorithms — paper headline grid (5 metaheuristics + CMA-ES + 5 gradient baselines + Random as floor).
 PAPER_ALGORITHMS: dict[str, Callable[..., Any]] = {

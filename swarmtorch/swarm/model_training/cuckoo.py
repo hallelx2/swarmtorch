@@ -1,6 +1,8 @@
-from typing import Any
-import torch
 import math
+from typing import Any
+
+import torch
+
 from swarmtorch.base import SwarmOptimizer
 
 
@@ -58,10 +60,20 @@ class CuckooSearch(SwarmOptimizer):
 
 
 class Salp(SwarmOptimizer):
-    """Salp Chain Algorithm (Salp) optimizer for PyTorch models."""
+    """Salp Chain Algorithm (Salp) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of salps in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -81,7 +93,7 @@ class Salp(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        c1 = 2 * math.exp(-((4 * self.iteration_count / 1000) ** 2))
+        c1 = 2 * math.exp(-((4 * self.iteration_count / self.max_iter) ** 2))
 
         for i in range(self.swarm_size):
             if i == 0:

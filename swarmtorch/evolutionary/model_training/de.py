@@ -42,6 +42,7 @@ class DE(SwarmOptimizer):
         self.population_size = population_size
         self.cr = cr
         self.f = f
+        self._fitness_initialized = False
 
     def _init_swarm(self) -> None:
         """Initialize population and fitness."""
@@ -55,6 +56,7 @@ class DE(SwarmOptimizer):
             float("inf"),
             device=self.device,
         )
+        self._fitness_initialized = False
 
         self.best_position = torch.zeros(param_shape[0], device=self.device)
         self.best_fitness = torch.tensor(float("inf"), device=self.device)
@@ -65,13 +67,16 @@ class DE(SwarmOptimizer):
         if closure is None:
             return
 
-        fitness = self._evaluate_fitness(self.population, closure)
-        self.fitness = fitness
+        # Only evaluate initial population on first call; afterwards survivors
+        # retain their stored fitness to avoid double-counting evaluations.
+        if not self._fitness_initialized:
+            self.fitness = self._evaluate_fitness(self.population, closure)
+            self._fitness_initialized = True
 
-        best_idx = torch.argmin(fitness)
-        if fitness[best_idx] < self.best_fitness:
-            self.best_fitness = fitness[best_idx]
-            self.best_position = self.population[best_idx].clone()
+            best_idx = torch.argmin(self.fitness)
+            if self.fitness[best_idx] < self.best_fitness:
+                self.best_fitness = self.fitness[best_idx].clone()
+                self.best_position = self.population[best_idx].clone()
 
         new_population = self.population.clone()
 
@@ -98,6 +103,9 @@ class DE(SwarmOptimizer):
                     self.population[i],
                 )
 
+                # Apply bounds if configured
+                trial = self._clip_to_bounds(trial)
+
                 self._set_params(trial)
                 trial_fitness = closure().detach()
 
@@ -105,10 +113,13 @@ class DE(SwarmOptimizer):
                     new_population[i] = trial
                     self.fitness[i] = trial_fitness
 
-        self.population = new_population
+                    # Update global best if this trial is better
+                    if trial_fitness < self.best_fitness:
+                        self.best_fitness = trial_fitness.clone()
+                        self.best_position = trial.clone()
 
-        best_idx = torch.argmin(self.fitness)
-        self._set_params(self.population[best_idx])
+        self.population = new_population
+        self._set_params(self.best_position)
 
     def step(self, closure: Any | None = None) -> Any:
         """Perform one DE optimization step.

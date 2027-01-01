@@ -16,14 +16,6 @@ import argparse
 import time
 from pathlib import Path
 
-from swarmtorch.baselines.hpo import (
-    HyperbandSearchBaseline,
-    RandomSearchBaseline,
-    TPESearchBaseline,
-)
-from swarmtorch.benchmark.report import build_report
-from swarmtorch.benchmark.run import RunResult, seed_everything
-from swarmtorch.experiments.hpo_real import make_real_hpo_tasks
 from swarmtorch import (
     CASearch,
     CMAESSearch,
@@ -33,6 +25,14 @@ from swarmtorch import (
     SineCosineSearch,
     TLBOSearch,
 )
+from swarmtorch.baselines.hpo import (
+    HyperbandSearchBaseline,
+    RandomSearchBaseline,
+    TPESearchBaseline,
+)
+from swarmtorch.benchmark.report import build_report
+from swarmtorch.benchmark.run import RunResult, seed_everything
+from swarmtorch.experiments.hpo_real import make_real_hpo_tasks
 
 META_SWARM_SIZE = 5
 BASELINES = {"RandomSearch": RandomSearchBaseline, "TPE": TPESearchBaseline,
@@ -98,7 +98,7 @@ def main() -> None:
                         _run_baseline(name, cls, task, seed, args.n_trials, args.output_dir)
                     else:
                         _run_meta(name, cls, task, seed, args.n_trials, args.output_dir)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     print(f"  !! {name} failed on {task.name} seed {seed}: {e}")
 
     report = build_report(args.output_dir, title="swarmtorch HPO sweep (real datasets)")

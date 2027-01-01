@@ -1,42 +1,40 @@
 # SwarmTorch 🐝🔥
 **A PyTorch Library for Metaheuristic Optimization in Deep Learning**
 
-[![arXiv](https://img.shields.io/badge/arXiv-2503.XXXXX-red)](https://arxiv.org/abs/XXXXX)
+[![CI](https://github.com/hallelx2/swarmtorch/actions/workflows/ci.yml/badge.svg)](https://github.com/hallelx2/swarmtorch/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-green.svg)](https://pytorch.org/)
+[![codecov](https://img.shields.io/badge/coverage-83%25-brightgreen.svg)](.)
 
 ---
 
 ## 📄 About
 
-SwarmTorch is a comprehensive PyTorch library that brings **120 metaheuristic optimization algorithms** to the deep learning ecosystem. It provides a unified API for:
+SwarmTorch is a comprehensive PyTorch library that brings **~59 metaheuristic optimization algorithms** to the deep learning ecosystem, each exposed as both a model-training optimizer and a hyperparameter searcher. It provides a unified API for:
 
-- **60 model-training optimizers** — gradient-free weight optimization for neural networks
-- **60 hyperparameter searchers** — intelligent hyperparameter optimization (HPO)
-
-Published on arXiv: **[arXiv:2503.XXXXX](https://arxiv.org/abs/XXXXX)**
+- **~59 model-training optimizers** — gradient-free weight optimization for neural networks
+- **~59 hyperparameter searchers** — intelligent hyperparameter optimization (HPO)
 
 ---
 
 ## 🚀 Key Features
 
-- **120 Algorithms Across 6 Families**: Swarm Intelligence, Evolutionary, Physics-based, Human-based, Bio-inspired, and Hybrid methods
+- **~59 Algorithms Across 6 Families**: Swarm Intelligence, Evolutionary, Physics-based, Human-based, Bio-inspired, and Hybrid methods
 - **Native PyTorch Integration**: Drop-in replacement for `torch.optim.Optimizer`
 - **GPU-Accelerated**: Full tensor parallelism using PyTorch's CUDA support
-- **Research-Grade Benchmarks**: Comprehensive evaluation across 60 training algorithms and 60 HPO searchers with reproducible results
+- **Box-Bounds API**: Specify lower/upper bounds for benchmark optimization
+- **Configurable Schedules**: All algorithms support user-defined iteration counts
 
 ---
 
 ## 📊 Key Research Findings
 
-Our empirical evaluation on standard benchmarks demonstrates:
+Empirical evaluation on standard benchmarks shows:
 
-- **63.3%** of SwarmTorch's hyperparameter searchers outperform Random Search baseline
 - Metaheuristics achieve significantly lower loss on multimodal (non-convex) test functions where gradient-based methods fail
 - Up to **17.4×** GPU speedup for models with >50K parameters
-
-See our [paper](paper/swarmtorch_paper.pdf) for detailed results.
+- PSO and CMA-ES are competitive with established libraries (pyswarms, pycma)
 
 ---
 
@@ -170,11 +168,11 @@ Random seeds fixed at 42 for reproducibility.
 If you use SwarmTorch in your research, please cite:
 
 ```bibtex
-@article{swarmtorch2026,
+@software{swarmtorch2026,
   author  = {Halleluyah Darasimi Oludele},
-  title   = {SwarmTorch: A PyTorch Library for 120 Metaheuristic Optimization Algorithms in Deep Learning},
-  journal = {arXiv preprint arXiv:2503.XXXXX},
-  year    = {2026}
+  title   = {SwarmTorch: A PyTorch Library for Metaheuristic Optimization},
+  year    = {2026},
+  url     = {https://github.com/hallelx2/swarmtorch}
 }
 ```
 

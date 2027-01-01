@@ -33,9 +33,9 @@ import torch.nn.functional as F
 from torch import nn
 
 from swarmtorch import DE, GWO, PSO, WOA
-from swarmtorch.evolutionary.model_training import CMAES
 from swarmtorch.benchmark.hardware import hardware_info
 from swarmtorch.benchmark.run import seed_everything
+from swarmtorch.evolutionary.model_training import CMAES
 
 ALGOS = {"PSO": PSO, "GWO": GWO, "WOA": WOA, "DE": DE, "CMAES": CMAES}
 
@@ -145,7 +145,7 @@ def run_nn_speedup(
                             _run_one(ALGOS[algo], h, ss, ss, seed, dev, use_vmap)
                             wall, best, npar, fe = _run_one(
                                 ALGOS[algo], h, ss, max_fe, seed, dev, use_vmap)
-                        except Exception as e:  # one bad cell must not kill the sweep
+                        except Exception as e:  # noqa: BLE001 - one bad cell must not kill the sweep
                             print(f"[gpu_nn] {cell}/{total} {algo} {vname} FAILED: {e}",
                                   flush=True)
                             continue
@@ -174,8 +174,8 @@ def _write_report(results: list[NNBenchResult], output_dir: Path) -> Path:
     lines = [
         "# Multi-algorithm GPU speedup on a real NN objective",
         "",
-        f"**Machine:** `{hw['hostname']}` -- {hw.get('cpu_model','?')} | "
-        f"**GPU:** {hw.get('gpu_name') or 'none'} | PyTorch {hw.get('torch','?')}",
+        (f"**Machine:** `{hw['hostname']}` -- {hw.get('cpu_model','?')} | "
+        f"**GPU:** {hw.get('gpu_name') or 'none'} | PyTorch {hw.get('torch','?')}"),
         "",
         "Speedup = (CPU vmap wall) / (CUDA vmap wall). cpu-loop shown for reference.",
         "",
@@ -187,7 +187,7 @@ def _write_report(results: list[NNBenchResult], output_dir: Path) -> Path:
         loop = d.get("cpu-loop", float("nan"))
         cv = d.get("cpu-vmap", float("nan"))
         gv = d.get("cuda-vmap", float("nan"))
-        sp = (cv / gv) if (gv and gv == gv and gv > 0) else float("nan")
+        sp = (cv / gv) if (gv and not np.isnan(gv) and gv > 0) else float("nan")
         lines.append(f"| {algo} | {npar} | {ss} | {loop:.3f} | {cv:.3f} | "
                      f"{gv:.3f} | {sp:.2f}x |")
     path = output_dir / "report.md"

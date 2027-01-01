@@ -20,11 +20,11 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from swarmtorch import PSO, GWO, DE, WOA
-from swarmtorch.evolutionary.model_training import CMAES
+from swarmtorch import DE, GWO, PSO, WOA
 from swarmtorch.benchmark.budget import FEBudgetTracker
 from swarmtorch.benchmark.report import build_report
 from swarmtorch.benchmark.run import RunResult, seed_everything
+from swarmtorch.evolutionary.model_training import CMAES
 from swarmtorch.experiments.feature_selection import make_feature_selection_problem
 
 SWARM_ALGOS = {"PSO": PSO, "GWO": GWO, "DE": DE, "WOA": WOA, "CMAES": CMAES}
@@ -120,7 +120,7 @@ def main() -> None:
                     run_nevergrad("PSO", prob, seed, args.max_fe, args.output_dir)
                 elif name == "Nevergrad-CMA":
                     run_nevergrad("CMA", prob, seed, args.max_fe, args.output_dir)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"  !! {name} failed seed {seed}: {e}")
 
     report = build_report(args.output_dir, title="swarmtorch feature selection")

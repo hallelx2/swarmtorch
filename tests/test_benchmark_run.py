@@ -101,7 +101,7 @@ def test_run_one_with_pso_records_trajectory(tmp_path: Path):
     config_tracker[0] = FEBudgetTracker(max_fe=config.max_fe, log_every=config.log_every)
 
     # Run inline rather than through run_one this time so we control the tracker.
-    optimizer, step_fn = factory()
+    _optimizer, step_fn = factory()
     while not config_tracker[0].done:
         step_fn()
 

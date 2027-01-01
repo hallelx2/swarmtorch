@@ -1,5 +1,5 @@
 from swarmtorch.base.generic_search import GenericSwarmSearch
-from swarmtorch.bio_inspired.model_training import ALO, BBO, MVO, SineCosine, MFO
+from swarmtorch.bio_inspired.model_training import ALO, BBO, MFO, MVO, SineCosine
 
 
 class ALOSearch(GenericSwarmSearch):
@@ -37,4 +37,4 @@ class MFOSearch(GenericSwarmSearch):
         super().__init__(MFO, *args, **kwargs)
 
 
-__all__ = ["ALOSearch", "BBOSearch", "MVOSearch", "SineCosineSearch", "MFOSearch"]
+__all__ = ["ALOSearch", "BBOSearch", "MFOSearch", "MVOSearch", "SineCosineSearch"]

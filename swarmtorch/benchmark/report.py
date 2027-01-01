@@ -124,8 +124,8 @@ def build_report(
     lines: list[str] = [
         f"# {title}",
         "",
-        f"**Machine:** `{hw['hostname']}` -- {hw.get('cpu_model','?')} "
-        f"({hw.get('cpu_count_logical','?')} cores), {hw.get('ram_mb','?')} MB RAM, {hw.get('os','?')}",
+        (f"**Machine:** `{hw['hostname']}` -- {hw.get('cpu_model','?')} "
+        f"({hw.get('cpu_count_logical','?')} cores), {hw.get('ram_mb','?')} MB RAM, {hw.get('os','?')}"),
         f"**GPU:** {hw.get('gpu_name') or 'none'}"
         + (
             f" ({hw.get('gpu_total_mem_mb','?')} MB, sm_{hw.get('gpu_capability','?')})"

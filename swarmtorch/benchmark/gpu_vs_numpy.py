@@ -31,9 +31,10 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 import torch
@@ -42,7 +43,6 @@ from swarmtorch.benchmark.hardware import hardware_info
 from swarmtorch.benchmark.run import seed_everything
 from swarmtorch.experiments.synthetic import SyntheticTask
 from swarmtorch.swarm.model_training.pso import PSO
-
 
 # --- NumPy PSO reference -------------------------------------------------
 
@@ -187,8 +187,7 @@ def _swarmtorch_pso(
             opt.step(plain_closure)
         fe += swarm_size
         cur = float(opt.global_best_fitness.item())
-        if cur < best:
-            best = cur
+        best = min(best, cur)
     return best, fe
 
 
@@ -371,8 +370,8 @@ def _write_speedup_report(
     lines = [
         "# GPU vs NumPy headline benchmark",
         "",
-        f"**Machine:** `{hw['hostname']}` -- {hw['cpu_model']} ({hw['cpu_count_logical']} cores), "
-        f"{hw['ram_mb']} MB RAM, {hw['os']}",
+        (f"**Machine:** `{hw['hostname']}` -- {hw['cpu_model']} ({hw['cpu_count_logical']} cores), "
+        f"{hw['ram_mb']} MB RAM, {hw['os']}"),
         f"**GPU:** {hw.get('gpu_name') or 'none'} "
         + (f"({hw['gpu_total_mem_mb']} MB, sm_{hw['gpu_capability']})" if hw["cuda_available"] else "")
         + f"  |  **PyTorch:** {hw['torch']} (CUDA {hw['torch_compiled_cuda']})",

@@ -24,7 +24,6 @@ from typing import Any
 import torch
 from torch import nn
 
-
 # --- Test functions: take flat parameter tensor, return scalar loss. -----
 
 

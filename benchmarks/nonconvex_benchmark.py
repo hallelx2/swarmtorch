@@ -12,11 +12,12 @@ These functions are specifically designed to trap gradient-based optimizers:
 - Griewank: Multi-scale oscillations
 """
 
-import torch
-import numpy as np
-import matplotlib.pyplot as plt
-from typing import Callable, Dict, Tuple
 import json
+from collections.abc import Callable
+
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
 
 
 class NonConvexBenchmark:
@@ -104,14 +105,14 @@ class NonConvexBenchmark:
         self,
         func: Callable,
         optimizer_name: str,
-        bounds: Tuple[float, float] = (-5.12, 5.12),
+        bounds: tuple[float, float] = (-5.12, 5.12),
         max_iter: int = 500,
         swarm_size: int = 30,
         n_runs: int = 3,
-    ) -> Dict:
+    ) -> dict:
         """Benchmark a single function with an optimizer."""
 
-        from swarmtorch import PSO, GWO, WOA, HHO, DE, GA
+        from swarmtorch import DE, GA, GWO, HHO, PSO, WOA
 
         optimizers = {
             "PSO": PSO,
@@ -137,8 +138,7 @@ class NonConvexBenchmark:
 
                 for i in range(max_iter):
                     loss = func(x.unsqueeze(0))
-                    if loss.item() < best_loss:
-                        best_loss = loss.item()
+                    best_loss = min(best_loss, loss.item())
                     losses.append(best_loss)
                     opt.zero_grad()
                     loss.backward()
@@ -181,8 +181,8 @@ class NonConvexBenchmark:
 
                 for i in range(max_iter):
 
-                    def closure():
-                        loss = func(x.unsqueeze(0))
+                    def closure(_x=x):
+                        loss = func(_x.unsqueeze(0))
                         return loss
 
                     loss = opt.step(closure)
@@ -190,8 +190,7 @@ class NonConvexBenchmark:
                         best_loss = loss.item()
                     elif loss is None:
                         current = func(x.unsqueeze(0)).item()
-                        if current < best_loss:
-                            best_loss = current
+                        best_loss = min(best_loss, current)
                     losses.append(best_loss)
 
                 results.append({"final": best_loss, "trajectory": losses})
@@ -280,7 +279,7 @@ class NonConvexBenchmark:
 
         optimizers = ["PSO", "GWO", "WOA", "HHO"]
 
-        fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+        _fig, axes = plt.subplots(1, 3, figsize=(15, 5))
 
         for idx, (func_name, func) in enumerate(functions.items()):
             ax = axes[idx]

@@ -25,6 +25,16 @@ import time
 from pathlib import Path
 from typing import Any
 
+# Metaheuristic HPO searchers (curated paper short-list).
+from swarmtorch import (
+    CASearch,
+    CMAESSearch,
+    FPASearch,
+    GorillaSearch,
+    PSOSearch,
+    SineCosineSearch,
+    TLBOSearch,
+)
 from swarmtorch.baselines.hpo import (
     HyperbandSearchBaseline,
     RandomSearchBaseline,
@@ -35,17 +45,6 @@ from swarmtorch.benchmark.run import RunResult, seed_everything
 from swarmtorch.experiments.hpo import (
     make_cnn_hpo_task,
     make_tiny_transformer_hpo_task,
-)
-
-# Metaheuristic HPO searchers (curated paper short-list).
-from swarmtorch import (
-    CASearch,
-    CMAESSearch,
-    FPASearch,
-    GorillaSearch,
-    PSOSearch,
-    SineCosineSearch,
-    TLBOSearch,
 )
 
 # Population size for the metaheuristic searchers. HPO spaces here are
@@ -182,7 +181,7 @@ def main() -> None:
                         _run_baseline(name, cls, task, seed, args.n_trials, args.output_dir)
                     else:
                         _run_meta(name, cls, task, seed, args.n_trials, args.output_dir)
-                except Exception as e:  # keep the sweep alive on a single failure
+                except Exception as e:  # noqa: BLE001 - keep the sweep alive on a single failure
                     print(f"  !! {name} failed on {task.name} seed {seed}: {e}")
 
     report = build_report(args.output_dir, title="swarmtorch HPO sweep")

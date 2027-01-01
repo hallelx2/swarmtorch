@@ -1,5 +1,7 @@
 from typing import Any
+
 import torch
+
 from swarmtorch.base import SwarmOptimizer
 
 
@@ -95,10 +97,20 @@ class Cockroach(SwarmOptimizer):
 
 
 class Coati(SwarmOptimizer):
-    """Coati Optimization Algorithm (COA/Coati) optimizer for PyTorch models."""
+    """Coati Optimization Algorithm (COA/Coati) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of individuals in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -118,8 +130,7 @@ class Coati(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        max_iter = 1000
-        t = self.iteration_count / max_iter
+        t = self.iteration_count / self.max_iter
 
         for i in range(self.swarm_size):
             if t < 0.5:
@@ -196,7 +207,6 @@ class GorillaTroopsOptimizer(SwarmOptimizer):
 class Gorilla(GorillaTroopsOptimizer):
     """Gorilla Troops Optimization (GTO/Gorilla) optimizer for PyTorch models."""
 
-    pass
 
 
 class JSO(SwarmOptimizer):

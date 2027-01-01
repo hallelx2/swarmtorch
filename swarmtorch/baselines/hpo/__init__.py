@@ -11,13 +11,16 @@ installed.
 """
 
 from swarmtorch.baselines.hpo.base import BaselineHPO, HPOResult
+from swarmtorch.baselines.hpo.optuna_search import (
+    HyperbandSearchBaseline,
+    TPESearchBaseline,
+)
 from swarmtorch.baselines.hpo.random_search import RandomSearchBaseline
-from swarmtorch.baselines.hpo.optuna_search import TPESearchBaseline, HyperbandSearchBaseline
 
 __all__ = [
     "BaselineHPO",
     "HPOResult",
+    "HyperbandSearchBaseline",
     "RandomSearchBaseline",
     "TPESearchBaseline",
-    "HyperbandSearchBaseline",
 ]

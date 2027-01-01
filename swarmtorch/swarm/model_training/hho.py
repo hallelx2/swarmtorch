@@ -15,6 +15,8 @@ class HHO(SwarmOptimizer):
     Args:
         params: Model parameters to optimize.
         swarm_size: Number of hawks in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+            The prey energy 'e' decays linearly over this many steps.
         device: Device to run computations on (default: "cpu").
 
     Example:
@@ -32,9 +34,11 @@ class HHO(SwarmOptimizer):
         self,
         params: Any,
         swarm_size: int = 30,
+        max_iter: int = 1000,
         device: str = "cpu",
     ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -66,8 +70,7 @@ class HHO(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        max_iter = 1000
-        e = 2 * (1 - self.iteration_count / max_iter)
+        e = 2 * (1 - self.iteration_count / self.max_iter)
 
         for i in range(self.swarm_size):
             if e >= 1:
@@ -87,7 +90,7 @@ class HHO(SwarmOptimizer):
                     )
             else:
                 if e >= 0.5:
-                    jump_strength = 2 * (1 - self.iteration_count / max_iter)
+                    jump_strength = 2 * (1 - self.iteration_count / self.max_iter)
                     rabbit_mean = torch.mean(self.positions, dim=0)
                     self.positions[i] = (
                         self.best_position

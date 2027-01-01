@@ -69,7 +69,7 @@ class HyperparameterSearch:
                 # Mirror the encoder: idx in [0, len-1] mapped to [0, 1].
                 # Round to nearest valid bucket and clamp.
                 e = max(0.0, min(1.0, float(encoded[i].item())))
-                idx = int(round(e * (len(value) - 1)))
+                idx = round(e * (len(value) - 1))
                 decoded[key] = value[min(idx, len(value) - 1)]
             else:
                 decoded[key] = value[0] + encoded[i].item() * (value[1] - value[0])

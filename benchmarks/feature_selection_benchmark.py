@@ -12,9 +12,9 @@ This simulates selecting the best features from high-dimensional data:
 This is a REAL-WORLD problem where gradient-based methods fail.
 """
 
+
 import torch
-import torch.nn as nn
-from typing import Dict, Tuple
+from torch import nn
 
 
 class FeatureSelectionBenchmark:
@@ -41,7 +41,7 @@ class FeatureSelectionBenchmark:
 
     def evaluate_subset(
         self, selected_indices: torch.Tensor
-    ) -> Tuple[float, nn.Module]:
+    ) -> tuple[float, nn.Module]:
         """Evaluate a subset of features by training a small classifier."""
 
         # Select features
@@ -88,10 +88,10 @@ class FeatureSelectionBenchmark:
         n_features_to_select: int = 20,
         n_iterations: int = 30,
         swarm_size: int = 20,
-    ) -> Dict:
+    ) -> dict:
         """Run swarm-based feature selection."""
 
-        from swarmtorch import PSO, GWO, WOA, HHO, DE, GA
+        from swarmtorch import DE, GA, GWO, HHO, PSO, WOA
 
         optimizers = {
             "PSO": PSO,
@@ -188,7 +188,7 @@ class FeatureSelectionBenchmark:
             "trajectory": trajectory,
         }
 
-    def run_random_selection(self, n_trials: int = 100) -> Dict:
+    def run_random_selection(self, n_trials: int = 100) -> dict:
         """Random feature selection baseline."""
 
         best_error = float("inf")

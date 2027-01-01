@@ -1,5 +1,7 @@
 from typing import Any
+
 import torch
+
 from swarmtorch.base import SwarmOptimizer
 
 
@@ -58,10 +60,20 @@ class CEM(SwarmOptimizer):
 
 
 class PFA(SwarmOptimizer):
-    """Peacock Algorithm (PFA) optimizer for PyTorch models."""
+    """Peacock Algorithm (PFA) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of individuals in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -84,7 +96,7 @@ class PFA(SwarmOptimizer):
         for i in range(self.swarm_size):
             self.positions[i] = self.best_position + torch.randn_like(
                 self.positions[i]
-            ) * (1 - self.iteration_count / 1000)
+            ) * (1 - self.iteration_count / self.max_iter)
 
         self._set_params(self.best_position)
         self.iteration_count += 1
@@ -145,10 +157,20 @@ class ARS(SwarmOptimizer):
 
 
 class FDA(SwarmOptimizer):
-    """Forest Defense Algorithm (FDA) optimizer for PyTorch models."""
+    """Forest Defense Algorithm (FDA) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of individuals in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -171,7 +193,7 @@ class FDA(SwarmOptimizer):
         for i in range(self.swarm_size):
             center = torch.mean(self.positions, dim=0)
             self.positions[i] = center + torch.randn_like(self.positions[i]) * (
-                1 - self.iteration_count / 1000
+                1 - self.iteration_count / self.max_iter
             )
 
         self._set_params(self.best_position)

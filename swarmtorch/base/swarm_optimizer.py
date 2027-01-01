@@ -13,6 +13,19 @@ class SwarmOptimizer(Optimizer):
 
     Note: These optimizers are gradient-free - they use loss values as fitness
     rather than gradients to update weights.
+
+    Bounds API:
+        For benchmark-function optimization, you can specify box constraints via
+        ``lower_bound`` and ``upper_bound``. These can be:
+        - ``None``: no clipping (default, suitable for neural network training)
+        - A scalar float: applies uniformly to all dimensions
+        - A 1-D tensor of shape ``(d,)``: per-dimension bounds
+
+        Subclasses call ``_clip_to_bounds(positions)`` after position updates
+        to enforce bounds via clamping.
+
+    Example:
+        >>> optimizer = PSO(model.parameters(), lower_bound=-5.0, upper_bound=5.0)
     """
 
     uses_gradients: bool = False
@@ -24,6 +37,8 @@ class SwarmOptimizer(Optimizer):
         device: str = "cpu",
         init_strategy: str = "model",
         init_sigma: float = 0.1,
+        lower_bound: float | torch.Tensor | None = None,
+        upper_bound: float | torch.Tensor | None = None,
         **kwargs: Any,
     ) -> None:
         if init_strategy not in {"model", "uniform", "gaussian"}:
@@ -45,6 +60,46 @@ class SwarmOptimizer(Optimizer):
         self.init_strategy = init_strategy
         self.init_sigma = init_sigma
 
+        # Store bounds (will be converted to tensors on first use)
+        self._lower_bound_spec = lower_bound
+        self._upper_bound_spec = upper_bound
+        self._lower_bound: torch.Tensor | None = None
+        self._upper_bound: torch.Tensor | None = None
+
+    def _init_bounds(self, d: int) -> None:
+        """Initialize bound tensors from the user-provided specs.
+
+        Called once when the swarm is first created. Converts scalar or
+        tensor bounds to properly shaped tensors on the correct device.
+        """
+        device = self.device
+        if self._lower_bound_spec is not None:
+            if isinstance(self._lower_bound_spec, torch.Tensor):
+                self._lower_bound = self._lower_bound_spec.to(device)
+            else:
+                self._lower_bound = torch.full((d,), self._lower_bound_spec, device=device)
+        if self._upper_bound_spec is not None:
+            if isinstance(self._upper_bound_spec, torch.Tensor):
+                self._upper_bound = self._upper_bound_spec.to(device)
+            else:
+                self._upper_bound = torch.full((d,), self._upper_bound_spec, device=device)
+
+    def _clip_to_bounds(self, positions: torch.Tensor) -> torch.Tensor:
+        """Clip positions to the configured bounds (in-place friendly).
+
+        Args:
+            positions: Tensor of shape ``(n, d)`` or ``(d,)``.
+
+        Returns:
+            The same tensor, clamped to ``[lower_bound, upper_bound]``.
+            If no bounds are set, returns the input unchanged.
+        """
+        if self._lower_bound is not None:
+            positions = torch.max(positions, self._lower_bound)
+        if self._upper_bound is not None:
+            positions = torch.min(positions, self._upper_bound)
+        return positions
+
     def _init_positions(self, d: int) -> torch.Tensor:
         """Sample initial swarm positions of shape (swarm_size, d).
 
@@ -57,6 +112,9 @@ class SwarmOptimizer(Optimizer):
 
         ``"uniform"`` reproduces the legacy ``torch.rand`` behavior in
         ``[0, 1)`` for backwards reproducibility of older experiments.
+        When bounds are set and ``init_strategy="uniform"``, positions are
+        initialized uniformly within the bounds.
+
         ``"gaussian"`` draws zero-mean Gaussian samples with std
         ``init_sigma``.
         """
@@ -64,17 +122,31 @@ class SwarmOptimizer(Optimizer):
             self, "swarm_size", getattr(self, "population_size", None)
         ) or self.defaults["swarm_size"]
         device = self.device
+
+        # Initialize bounds tensors on first call
+        self._init_bounds(d)
+
         if self.init_strategy == "uniform":
-            return torch.rand(n, d, device=device)
+            # If bounds are set, initialize within bounds
+            if self._lower_bound is not None and self._upper_bound is not None:
+                positions = (
+                    torch.rand(n, d, device=device)
+                    * (self._upper_bound - self._lower_bound)
+                    + self._lower_bound
+                )
+            else:
+                positions = torch.rand(n, d, device=device)
+            return positions
         if self.init_strategy == "gaussian":
-            return torch.randn(n, d, device=device) * self.init_sigma
+            positions = torch.randn(n, d, device=device) * self.init_sigma
+            return self._clip_to_bounds(positions)
         # "model"
         init_params = self._get_params().to(device)
         scale = init_params.std().clamp(min=1e-3) * self.init_sigma
         positions = init_params.unsqueeze(0).expand(n, d).clone()
         positions = positions + torch.randn(n, d, device=device) * scale
         positions[0] = init_params
-        return positions
+        return self._clip_to_bounds(positions)
 
     def _get_param_shape(self) -> torch.Size:
         """Get the shape of flattened parameters."""

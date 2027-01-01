@@ -1,5 +1,7 @@
 from typing import Any
+
 import torch
+
 from swarmtorch.base import SwarmOptimizer
 
 
@@ -126,10 +128,20 @@ class CSA(SwarmOptimizer):
 
 
 class AOA(SwarmOptimizer):
-    """Arithmetic Optimization Algorithm (AOA) optimizer for PyTorch models."""
+    """Arithmetic Optimization Algorithm (AOA) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of individuals in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -149,9 +161,8 @@ class AOA(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        max_iter = 1000
         mu = 0.5
-        t = self.iteration_count / max_iter
+        t = self.iteration_count / self.max_iter
 
         for i in range(self.swarm_size):
             for j in range(self.positions.shape[1]):
@@ -235,10 +246,20 @@ class SOS(SwarmOptimizer):
 
 
 class DVBA(SwarmOptimizer):
-    """Dwarf Mongoose Optimization (DVBA) optimizer for PyTorch models."""
+    """Dwarf Mongoose Optimization (DVBA) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of individuals in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -261,7 +282,7 @@ class DVBA(SwarmOptimizer):
         for i in range(self.swarm_size):
             self.positions[i] = self.best_position + torch.randn_like(
                 self.positions[i]
-            ) * (1 - self.iteration_count / 1000)
+            ) * (1 - self.iteration_count / self.max_iter)
 
         self._set_params(self.best_position)
         self.iteration_count += 1
@@ -314,10 +335,20 @@ class ABCO(SwarmOptimizer):
 
 
 class GOA(SwarmOptimizer):
-    """Grasshopper Optimization Algorithm (GOA) optimizer for PyTorch models."""
+    """Grasshopper Optimization Algorithm (GOA) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of individuals in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -337,8 +368,7 @@ class GOA(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        max_iter = 1000
-        c = 1 - self.iteration_count / max_iter
+        c = 1 - self.iteration_count / self.max_iter
 
         for i in range(self.swarm_size):
             s = torch.zeros_like(self.positions[i])
@@ -405,7 +435,13 @@ class HUS(SwarmOptimizer):
 
 
 class JY(SwarmOptimizer):
-    """Jaya Algorithm (JY) optimizer for PyTorch models."""
+    """Jaya Algorithm (JY) optimizer for PyTorch models.
+
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of individuals in the swarm (default: 30).
+        device: Device to run computations on (default: "cpu").
+    """
 
     def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
@@ -418,7 +454,8 @@ class JY(SwarmOptimizer):
         self.best_position = torch.zeros(param_shape[0], device=self.device)
         self.worst_position = torch.zeros(param_shape[0], device=self.device)
         self.best_fitness = torch.tensor(float("inf"), device=self.device)
-        self.worst_fitness = torch.tensor(float("inf"), device=self.device)
+        # Initialize worst_fitness to -inf so that any real fitness is worse
+        self.worst_fitness = torch.tensor(float("-inf"), device=self.device)
 
     def _update_positions(self) -> None:
         closure = getattr(self, "_current_closure", None)
@@ -432,6 +469,7 @@ class JY(SwarmOptimizer):
         if fitness[best_idx] < self.best_fitness:
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
+        # Now this condition can actually be satisfied
         if fitness[worst_idx] > self.worst_fitness:
             self.worst_fitness = fitness[worst_idx]
             self.worst_position = self.positions[worst_idx].clone()
@@ -526,10 +564,20 @@ class RandomSearch(SwarmOptimizer):
 
 
 class IGWO(SwarmOptimizer):
-    """Improved Grey Wolf Optimizer (IGWO/GWO-Improved) optimizer for PyTorch models."""
+    """Improved Grey Wolf Optimizer (IGWO/GWO-Improved) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of wolves in the pack (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -550,9 +598,8 @@ class IGWO(SwarmOptimizer):
             self.best_fitness = fitness[sorted_idx[0]]
             self.best_position = self.positions[sorted_idx[0]].clone()
 
-        max_iter = 1000
-        a = 2 - self.iteration_count * (2 / max_iter)
-        a2 = 2 - self.iteration_count * (2 / max_iter) * 0.5
+        a = 2 - self.iteration_count * (2 / self.max_iter)
+        a2 = 2 - self.iteration_count * (2 / self.max_iter) * 0.5
 
         for i in range(self.swarm_size):
             for j in range(self.positions.shape[1]):
@@ -583,10 +630,20 @@ class IGWO(SwarmOptimizer):
 
 
 class IWOA(SwarmOptimizer):
-    """Improved Whale Optimization Algorithm (IWOA) optimizer for PyTorch models."""
+    """Improved Whale Optimization Algorithm (IWOA) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of whales in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -606,8 +663,7 @@ class IWOA(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        max_iter = 1000
-        a = 2 - self.iteration_count * (2 / max_iter)
+        a = 2 - self.iteration_count * (2 / self.max_iter)
         for i in range(self.swarm_size):
             l_val = torch.rand(1, device=self.device) * 2 - 1
             p = torch.rand(1, device=self.device).item()
@@ -638,10 +694,20 @@ class IWOA(SwarmOptimizer):
 
 
 class ACGWO(SwarmOptimizer):
-    """Accelerated Chaotic Grey Wolf Optimizer (ACGWO) optimizer for PyTorch models."""
+    """Accelerated Chaotic Grey Wolf Optimizer (ACGWO) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of wolves in the pack (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -666,8 +732,7 @@ class ACGWO(SwarmOptimizer):
         beta = self.positions[sorted_idx[1]] if len(sorted_idx) > 1 else alpha
         delta = self.positions[sorted_idx[2]] if len(sorted_idx) > 2 else alpha
 
-        max_iter = 1000
-        a = 2 - self.iteration_count * (2 / max_iter)
+        a = 2 - self.iteration_count * (2 / self.max_iter)
 
         for i in range(self.swarm_size):
             for j in range(self.positions.shape[1]):

@@ -1,7 +1,8 @@
-import pandas as pd
-import matplotlib.pyplot as plt
 import os
 import sys
+
+import matplotlib.pyplot as plt
+import pandas as pd
 
 # Ensure swarmtorch is findable if running from here
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
@@ -38,10 +39,10 @@ def parse_markdown_table(content, section_title):
         for col in df.columns:
             try:
                 df[col] = pd.to_numeric(df[col])
-            except Exception:
+            except Exception:  # noqa: BLE001, S110 - ignore type conversion failures
                 pass
         return df
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 
