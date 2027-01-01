@@ -2,7 +2,7 @@ from collections.abc import Callable
 from typing import Any
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 from swarmtorch.base.hyperparam_search import HyperparameterSearch
 from swarmtorch.base.swarm_optimizer import SwarmOptimizer
@@ -88,7 +88,7 @@ class GenericSwarmSearch(HyperparameterSearch):
 
                 try:
                     score = self._evaluate(encoded)
-                except Exception:
+                except Exception:  # noqa: BLE001 - catch any eval failure gracefully
                     score = float("inf")
 
                 # Track best score explicitly, as different optimizers might lose it or track it differently

@@ -1,14 +1,26 @@
-from typing import Any
-import torch
 import math
+from typing import Any
+
+import torch
+
 from swarmtorch.base import SwarmOptimizer
 
 
 class SineCosine(SwarmOptimizer):
-    """Sine Cosine Algorithm (SCA) optimizer for PyTorch models."""
+    """Sine Cosine Algorithm (SCA) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of individuals in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -28,9 +40,8 @@ class SineCosine(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        max_iter = 1000
         a = 2
-        r1 = a - self.iteration_count * (a / max_iter)
+        r1 = a - self.iteration_count * (a / self.max_iter)
 
         # Vectorized SCA update (formerly a per-element Python double loop,
         # which forced millions of GPU<->CPU syncs and dominated wall-clock).
@@ -52,10 +63,20 @@ class SineCosine(SwarmOptimizer):
 
 
 class MFO(SwarmOptimizer):
-    """Moth Flame Algorithm (MFO) optimizer for PyTorch models."""
+    """Moth Flame Algorithm (MFO) optimizer for PyTorch models.
 
-    def __init__(self, params: Any, swarm_size: int = 30, device: str = "cpu") -> None:
+    Args:
+        params: Model parameters to optimize.
+        swarm_size: Number of moths in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+        device: Device to run computations on (default: "cpu").
+    """
+
+    def __init__(
+        self, params: Any, swarm_size: int = 30, max_iter: int = 1000, device: str = "cpu"
+    ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -81,8 +102,7 @@ class MFO(SwarmOptimizer):
         self.positions = all_pos[: self.swarm_size].clone()
         self.flames = all_pos[self.swarm_size :].clone()
 
-        max_iter = 1000
-        t = (self.iteration_count / max_iter) * 2 - 1
+        t = (self.iteration_count / self.max_iter) * 2 - 1
         b = 1.0
         d = self.positions.shape[1]
         n_flames = self.flames.shape[0]

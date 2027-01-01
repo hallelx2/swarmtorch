@@ -1,5 +1,6 @@
-import pandas as pd
 import json
+
+import pandas as pd
 
 
 def parse_md_table(content, section_title):
@@ -19,7 +20,7 @@ def parse_md_table(content, section_title):
             except (ValueError, TypeError):
                 pass
         return df
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 

@@ -1,3 +1,3 @@
-from swarmtorch.evolutionary.model_training import DE, GA, CEM, CMAES
+from swarmtorch.evolutionary.model_training import CEM, CMAES, DE, GA
 
-__all__ = ["DE", "GA", "CEM", "CMAES"]
+__all__ = ["CEM", "CMAES", "DE", "GA"]

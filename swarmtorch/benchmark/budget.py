@@ -64,8 +64,7 @@ class FEBudgetTracker:
         self.fe_count += int(n)
         if scores is not None and scores.numel() > 0:
             current = float(scores.detach().min().item())
-            if current < self.best_so_far:
-                self.best_so_far = current
+            self.best_so_far = min(self.best_so_far, current)
         if self.log_every is not None and self._next_log_at is not None:
             while self.fe_count >= self._next_log_at:
                 self.trajectory.append((self._next_log_at, self.best_so_far))

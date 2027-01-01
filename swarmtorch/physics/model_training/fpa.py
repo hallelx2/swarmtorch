@@ -1,6 +1,8 @@
-from typing import Any
-import torch
 import math
+from typing import Any
+
+import torch
+
 from swarmtorch.base import SwarmOptimizer
 
 

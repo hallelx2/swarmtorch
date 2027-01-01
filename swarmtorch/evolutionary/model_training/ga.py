@@ -10,13 +10,14 @@ class GA(SwarmOptimizer):
 
     GA is an evolutionary algorithm that simulates natural selection.
     It uses selection, crossover, and mutation operators to evolve
-    candidate solutions.
+    candidate solutions. Includes elitism to preserve the best solution.
 
     Args:
         params: Model parameters to optimize.
         population_size: Number of individuals in population (default: 30).
         crossover_rate: Probability of crossover (default: 0.9).
         mutation_rate: Probability of mutation (default: 0.1).
+        elitism: Number of elite individuals to preserve (default: 1).
         device: Device to run computations on (default: "cpu").
 
     Example:
@@ -36,6 +37,7 @@ class GA(SwarmOptimizer):
         population_size: int = 30,
         crossover_rate: float = 0.9,
         mutation_rate: float = 0.1,
+        elitism: int = 1,
         device: str = "cpu",
     ) -> None:
         super().__init__(
@@ -48,6 +50,7 @@ class GA(SwarmOptimizer):
         self.population_size = population_size
         self.crossover_rate = crossover_rate
         self.mutation_rate = mutation_rate
+        self.elitism = elitism
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -100,7 +103,7 @@ class GA(SwarmOptimizer):
         return torch.where(mask, population + mutation, population)
 
     def _update_positions(self) -> None:
-        """Update population using GA operators."""
+        """Update population using GA operators with elitism."""
         closure = getattr(self, "_current_closure", None)
         if closure is None:
             return
@@ -108,19 +111,30 @@ class GA(SwarmOptimizer):
         fitness = self._evaluate_fitness(self.population, closure)
         self.fitness = fitness
 
+        # Track global best
         best_idx = torch.argmin(fitness)
         if fitness[best_idx] < self.best_fitness:
-            self.best_fitness = fitness[best_idx]
+            self.best_fitness = fitness[best_idx].clone()
             self.best_position = self.population[best_idx].clone()
 
+        # Elitism: preserve best individuals before genetic operators
+        sorted_indices = torch.argsort(self.fitness)
+        elite = self.population[sorted_indices[: self.elitism]].clone()
+
+        # GA operators
         selected = self._selection()
         crossed = self._crossover(selected)
         mutated = self._mutate(crossed)
 
+        # Inject elite into the new population (overwrites first positions)
         self.population = mutated
+        self.population[: self.elitism] = elite
 
-        best_idx = torch.argmin(self.fitness)
-        self._set_params(self.population[best_idx])
+        # Apply bounds if configured
+        self.population = self._clip_to_bounds(self.population)
+
+        # Always set model weights to the best found so far
+        self._set_params(self.best_position)
         self.iteration_count += 1
 
     def step(self, closure: Any | None = None) -> Any:

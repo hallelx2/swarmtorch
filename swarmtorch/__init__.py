@@ -4,40 +4,46 @@
 # --- Base classes ---
 from swarmtorch.base import GenericSwarmSearch, HyperparameterSearch, SwarmOptimizer
 
-# --- Swarm Intelligence (32 optimizers) ---
-from swarmtorch.swarm.model_training import (
-    ABCO,
-    ACGWO,
-    AFSA,
-    AOA,
-    Bat,
-    Bee,
-    Clonalg,
-    CSA,
-    CuckooSearch,
-    DFO,
-    DFO2,
-    Dragonfly,
-    DVBA,
-    Firefly,
-    Fish,
-    GOA,
-    GWO,
-    HHO,
-    HSA,
-    HUS,
-    IGWO,
-    IWOA,
-    JY,
-    MBO,
-    Memetic,
-    PSO,
-    RandomSearch,
-    Salp,
-    SOS,
-    SPBO,
-    SSA,
-    WOA,
+# --- Baselines (gradient + Bayesian HPO) ---
+from swarmtorch.baselines import (
+    AdamBaseline,
+    AdamWBaseline,
+    GradientBaseline,
+    LBFGSBaseline,
+    RMSpropBaseline,
+    SGDBaseline,
+)
+from swarmtorch.baselines.hpo import (
+    BaselineHPO,
+    HPOResult,
+    HyperbandSearchBaseline,
+    RandomSearchBaseline,
+    TPESearchBaseline,
+)
+
+# --- Bio-Inspired HPO Searchers (5 searchers) ---
+from swarmtorch.bio_inspired.hyperparameter_tuning import (
+    ALOSearch,
+    BBOSearch,
+    MFOSearch,
+    MVOSearch,
+    SineCosineSearch,
+)
+
+# --- Bio-Inspired (5 optimizers) ---
+from swarmtorch.bio_inspired.model_training import ALO, BBO, MFO, MVO, SineCosine
+
+# --- Evolutionary HPO Searchers (9 searchers) ---
+from swarmtorch.evolutionary.hyperparameter_tuning import (
+    ARSSearch,
+    CASearch,
+    CEMSearch,
+    CMAESSearch,
+    DESearch,
+    FDASearch,
+    GASearch,
+    PBILSearch,
+    PFASearch,
 )
 
 # --- Evolutionary (9 optimizers) ---
@@ -53,28 +59,45 @@ from swarmtorch.evolutionary.model_training import (
     PFA,
 )
 
-# --- Physics-Based (3 optimizers) ---
-from swarmtorch.physics.model_training import FPA, GSA, SA
-
-# --- Bio-Inspired (5 optimizers) ---
-from swarmtorch.bio_inspired.model_training import ALO, BBO, MFO, MVO, SineCosine
+# --- Human-Based HPO Searchers (2 searchers) ---
+from swarmtorch.human_based.hyperparameter_tuning import HarmonySearchHT, TLBOSearch
 
 # --- Human-Based (2 optimizers) ---
-from swarmtorch.human_based.model_training import HarmonySearch, TLBO
+from swarmtorch.human_based.model_training import TLBO, HarmonySearch
+
+# --- Hybrid HPO Searchers (10 searchers) ---
+from swarmtorch.hybrid.hyperparameter_tuning import (
+    CatSwarmSearch,
+    ChickenSwarmSearch,
+    CoatiSearch,
+    CockroachSearch,
+    EHOSearch,
+    GorillaSearch,
+    GorillaTroopsOptimizerSearch,
+    JSOSearch,
+    KHASearch,
+    SMASearch,
+)
 
 # --- Hybrid (10 optimizers) ---
 from swarmtorch.hybrid.model_training import (
+    EHO,
+    JSO,
+    KHA,
+    SMA,
     CatSwarm,
     ChickenSwarm,
     Coati,
     Cockroach,
-    EHO,
     Gorilla,
     GorillaTroopsOptimizer,
-    JSO,
-    KHA,
-    SMA,
 )
+
+# --- Physics HPO Searchers (3 searchers) ---
+from swarmtorch.physics.hyperparameter_tuning import FPASearch, GSASearch, SASearch
+
+# --- Physics-Based (3 optimizers) ---
+from swarmtorch.physics.model_training import FPA, GSA, SA
 
 # --- Swarm HPO Searchers (32 searchers) ---
 from swarmtorch.swarm.hyperparameter_tuning import (
@@ -112,215 +135,192 @@ from swarmtorch.swarm.hyperparameter_tuning import (
     WOASearch,
 )
 
-# --- Evolutionary HPO Searchers (9 searchers) ---
-from swarmtorch.evolutionary.hyperparameter_tuning import (
-    ARSSearch,
-    CASearch,
-    CEMSearch,
-    CMAESSearch,
-    DESearch,
-    FDASearch,
-    GASearch,
-    PBILSearch,
-    PFASearch,
-)
-
-# --- Baselines (gradient + Bayesian HPO) ---
-from swarmtorch.baselines import (
-    AdamBaseline,
-    AdamWBaseline,
-    GradientBaseline,
-    LBFGSBaseline,
-    RMSpropBaseline,
-    SGDBaseline,
-)
-from swarmtorch.baselines.hpo import (
-    BaselineHPO,
-    HPOResult,
-    HyperbandSearchBaseline,
-    RandomSearchBaseline,
-    TPESearchBaseline,
-)
-
-# --- Physics HPO Searchers (3 searchers) ---
-from swarmtorch.physics.hyperparameter_tuning import FPASearch, GSASearch, SASearch
-
-# --- Bio-Inspired HPO Searchers (5 searchers) ---
-from swarmtorch.bio_inspired.hyperparameter_tuning import (
-    ALOSearch,
-    BBOSearch,
-    MFOSearch,
-    MVOSearch,
-    SineCosineSearch,
-)
-
-# --- Human-Based HPO Searchers (2 searchers) ---
-from swarmtorch.human_based.hyperparameter_tuning import HarmonySearchHT, TLBOSearch
-
-# --- Hybrid HPO Searchers (10 searchers) ---
-from swarmtorch.hybrid.hyperparameter_tuning import (
-    CatSwarmSearch,
-    ChickenSwarmSearch,
-    CoatiSearch,
-    CockroachSearch,
-    EHOSearch,
-    GorillaSearch,
-    GorillaTroopsOptimizerSearch,
-    JSOSearch,
-    KHASearch,
-    SMASearch,
+# --- Swarm Intelligence (32 optimizers) ---
+from swarmtorch.swarm.model_training import (
+    ABCO,
+    ACGWO,
+    AFSA,
+    AOA,
+    CSA,
+    DFO,
+    DFO2,
+    DVBA,
+    GOA,
+    GWO,
+    HHO,
+    HSA,
+    HUS,
+    IGWO,
+    IWOA,
+    JY,
+    MBO,
+    PSO,
+    SOS,
+    SPBO,
+    SSA,
+    WOA,
+    Bat,
+    Bee,
+    Clonalg,
+    CuckooSearch,
+    Dragonfly,
+    Firefly,
+    Fish,
+    Memetic,
+    RandomSearch,
+    Salp,
 )
 
 __all__ = [
-    # Base
-    "SwarmOptimizer",
-    "HyperparameterSearch",
-    "GenericSwarmSearch",
-    # Swarm - Model Training (32)
-    "PSO",
-    "GWO",
-    "WOA",
-    "HHO",
-    "SSA",
-    "Firefly",
-    "Bat",
-    "Dragonfly",
-    "CuckooSearch",
-    "Salp",
-    "Bee",
-    "Fish",
-    "DFO",
-    "MBO",
-    "CSA",
-    "AOA",
-    "SOS",
-    "DVBA",
     "ABCO",
-    "GOA",
-    "HUS",
-    "JY",
-    "SPBO",
-    "RandomSearch",
-    "IGWO",
-    "IWOA",
     "ACGWO",
-    "Memetic",
-    "Clonalg",
     "AFSA",
-    "HSA",
-    "DFO2",
-    # Evolutionary - Model Training (9)
-    "DE",
-    "GA",
-    "CEM",
-    "PFA",
-    "ARS",
-    "FDA",
-    "CA",
-    "PBIL",
-    "CMAES",
-    # Physics - Model Training (3)
-    "SA",
-    "GSA",
-    "FPA",
     # Bio-Inspired - Model Training (5)
     "ALO",
+    "AOA",
+    "ARS",
     "BBO",
-    "MVO",
-    "SineCosine",
-    "MFO",
-    # Human-Based - Model Training (2)
-    "TLBO",
-    "HarmonySearch",
+    "CA",
+    "CEM",
+    "CMAES",
+    "CSA",
+    # Evolutionary - Model Training (9)
+    "DE",
+    "DFO",
+    "DFO2",
+    "DVBA",
     # Hybrid - Model Training (10)
     "EHO",
-    "ChickenSwarm",
-    "SMA",
-    "CatSwarm",
-    "Cockroach",
-    "Coati",
-    "Gorilla",
-    "GorillaTroopsOptimizer",
+    "FDA",
+    "FPA",
+    "GA",
+    "GOA",
+    "GSA",
+    "GWO",
+    "HHO",
+    "HSA",
+    "HUS",
+    "IGWO",
+    "IWOA",
     "JSO",
+    "JY",
     "KHA",
-    # Swarm - HPO Searchers (32)
-    "PSOSearch",
-    "GWOSearch",
-    "WOASearch",
-    "HHOSearch",
-    "SSASearch",
-    "FireflySearch",
-    "BatSearch",
-    "DragonflySearch",
-    "CuckooSearchHT",
-    "SalpSearch",
-    "BeeSearch",
-    "FishSearch",
-    "DFOSearch",
-    "MBOSearch",
-    "CSASearch",
-    "AOASearch",
-    "SOSSearch",
-    "DVBASearch",
+    "MBO",
+    "MFO",
+    "MVO",
+    "PBIL",
+    "PFA",
+    # Swarm - Model Training (32)
+    "PSO",
+    # Physics - Model Training (3)
+    "SA",
+    "SMA",
+    "SOS",
+    "SPBO",
+    "SSA",
+    # Human-Based - Model Training (2)
+    "TLBO",
+    "WOA",
     "ABCOSearch",
-    "GOASearch",
-    "HUSSearch",
-    "JYSearch",
-    "SPBOSearch",
-    "RandomSearchHT",
-    "IGWOSearch",
-    "IWOASearch",
     "ACGWOSearch",
-    "MemeticSearch",
-    "ClonalgSearch",
     "AFSASearch",
-    "HSASearch",
-    "DFO2Search",
-    # Evolutionary - HPO Searchers (9)
-    "DESearch",
-    "GASearch",
-    "CEMSearch",
-    "PFASearch",
-    "ARSSearch",
-    "FDASearch",
-    "CASearch",
-    "PBILSearch",
-    "CMAESSearch",
-    # Physics - HPO Searchers (3)
-    "SASearch",
-    "GSASearch",
-    "FPASearch",
     # Bio-Inspired - HPO Searchers (5)
     "ALOSearch",
-    "BBOSearch",
-    "MVOSearch",
-    "SineCosineSearch",
-    "MFOSearch",
-    # Human-Based - HPO Searchers (2)
-    "TLBOSearch",
-    "HarmonySearchHT",
-    # Hybrid - HPO Searchers (10)
-    "EHOSearch",
-    "ChickenSwarmSearch",
-    "SMASearch",
-    "CatSwarmSearch",
-    "CockroachSearch",
-    "CoatiSearch",
-    "GorillaSearch",
-    "GorillaTroopsOptimizerSearch",
-    "JSOSearch",
-    "KHASearch",
-    # Baselines - Gradient training
-    "GradientBaseline",
+    "AOASearch",
+    "ARSSearch",
     "AdamBaseline",
     "AdamWBaseline",
-    "SGDBaseline",
-    "RMSpropBaseline",
-    "LBFGSBaseline",
+    "BBOSearch",
     # Baselines - HPO
     "BaselineHPO",
+    "Bat",
+    "BatSearch",
+    "Bee",
+    "BeeSearch",
+    "CASearch",
+    "CEMSearch",
+    "CMAESSearch",
+    "CSASearch",
+    "CatSwarm",
+    "CatSwarmSearch",
+    "ChickenSwarm",
+    "ChickenSwarmSearch",
+    "Clonalg",
+    "ClonalgSearch",
+    "Coati",
+    "CoatiSearch",
+    "Cockroach",
+    "CockroachSearch",
+    "CuckooSearch",
+    "CuckooSearchHT",
+    # Evolutionary - HPO Searchers (9)
+    "DESearch",
+    "DFO2Search",
+    "DFOSearch",
+    "DVBASearch",
+    "Dragonfly",
+    "DragonflySearch",
+    # Hybrid - HPO Searchers (10)
+    "EHOSearch",
+    "FDASearch",
+    "FPASearch",
+    "Firefly",
+    "FireflySearch",
+    "Fish",
+    "FishSearch",
+    "GASearch",
+    "GOASearch",
+    "GSASearch",
+    "GWOSearch",
+    "GenericSwarmSearch",
+    "Gorilla",
+    "GorillaSearch",
+    "GorillaTroopsOptimizer",
+    "GorillaTroopsOptimizerSearch",
+    # Baselines - Gradient training
+    "GradientBaseline",
+    "HHOSearch",
     "HPOResult",
-    "RandomSearchBaseline",
-    "TPESearchBaseline",
+    "HSASearch",
+    "HUSSearch",
+    "HarmonySearch",
+    "HarmonySearchHT",
     "HyperbandSearchBaseline",
+    "HyperparameterSearch",
+    "IGWOSearch",
+    "IWOASearch",
+    "JSOSearch",
+    "JYSearch",
+    "KHASearch",
+    "LBFGSBaseline",
+    "MBOSearch",
+    "MFOSearch",
+    "MVOSearch",
+    "Memetic",
+    "MemeticSearch",
+    "PBILSearch",
+    "PFASearch",
+    # Swarm - HPO Searchers (32)
+    "PSOSearch",
+    "RMSpropBaseline",
+    "RandomSearch",
+    "RandomSearchBaseline",
+    "RandomSearchHT",
+    # Physics - HPO Searchers (3)
+    "SASearch",
+    "SGDBaseline",
+    "SMASearch",
+    "SOSSearch",
+    "SPBOSearch",
+    "SSASearch",
+    "Salp",
+    "SalpSearch",
+    "SineCosine",
+    "SineCosineSearch",
+    # Base
+    "SwarmOptimizer",
+    # Human-Based - HPO Searchers (2)
+    "TLBOSearch",
+    "TPESearchBaseline",
+    "WOASearch",
 ]

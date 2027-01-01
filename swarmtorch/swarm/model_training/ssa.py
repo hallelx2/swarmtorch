@@ -15,6 +15,7 @@ class SSA(SwarmOptimizer):
     Args:
         params: Model parameters to optimize.
         swarm_size: Number of sparrows in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
         device: Device to run computations on (default: "cpu").
 
     Example:
@@ -32,9 +33,11 @@ class SSA(SwarmOptimizer):
         self,
         params: Any,
         swarm_size: int = 30,
+        max_iter: int = 1000,
         device: str = "cpu",
     ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -70,7 +73,6 @@ class SSA(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        max_iter = 1000
         pd = 0.8
 
         for i in range(self.swarm_size):
@@ -81,7 +83,7 @@ class SSA(SwarmOptimizer):
                         self.positions[i]
                         * torch.exp(
                             -self.iteration_count
-                            / (torch.rand(1, device=self.device) * max_iter)
+                            / (torch.rand(1, device=self.device) * self.max_iter)
                         ).item()
                         + torch.randn(self.positions.shape[1], device=self.device)
                         * 0.01

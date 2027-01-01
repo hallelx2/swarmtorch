@@ -15,6 +15,8 @@ class WOA(SwarmOptimizer):
     Args:
         params: Model parameters to optimize.
         swarm_size: Number of whales in the swarm (default: 30).
+        max_iter: Maximum number of iterations for the schedule (default: 1000).
+            The coefficient 'a' decays linearly over this many steps.
         device: Device to run computations on (default: "cpu").
 
     Example:
@@ -32,9 +34,11 @@ class WOA(SwarmOptimizer):
         self,
         params: Any,
         swarm_size: int = 30,
+        max_iter: int = 1000,
         device: str = "cpu",
     ) -> None:
         super().__init__(params, swarm_size=swarm_size, device=device)
+        self.max_iter = max_iter
         self.iteration_count = 0
 
     def _init_swarm(self) -> None:
@@ -66,7 +70,7 @@ class WOA(SwarmOptimizer):
             self.best_fitness = fitness[best_idx]
             self.best_position = self.positions[best_idx].clone()
 
-        a = 2 - self.iteration_count * (2 / 1000)
+        a = 2 - self.iteration_count * (2 / self.max_iter)
 
         for i in range(self.swarm_size):
             r1 = torch.rand(1, device=self.device).item()
@@ -93,6 +97,9 @@ class WOA(SwarmOptimizer):
                     * torch.cos(2 * torch.tensor(torch.pi) * l_val)
                     + self.best_position
                 )
+
+        # Apply bounds if configured
+        self.positions = self._clip_to_bounds(self.positions)
 
         self._set_params(self.best_position)
         self.iteration_count += 1

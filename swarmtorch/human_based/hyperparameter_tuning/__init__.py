@@ -16,4 +16,4 @@ class HarmonySearchHT(GenericSwarmSearch):
         super().__init__(HarmonySearch, *args, **kwargs)
 
 
-__all__ = ["TLBOSearch", "HarmonySearchHT"]
+__all__ = ["HarmonySearchHT", "TLBOSearch"]

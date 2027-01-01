@@ -81,7 +81,7 @@ class RunResult:
         return path
 
     @classmethod
-    def load(cls, path: Path) -> "RunResult":
+    def load(cls, path: Path) -> RunResult:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
         # Trajectories serialize as list[list[int, float]] — restore tuples.

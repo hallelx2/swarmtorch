@@ -25,7 +25,6 @@ import torch.nn.functional as F
 from torch import nn
 from torch.utils.data import DataLoader, Dataset, TensorDataset
 
-
 # --- Model factories -----------------------------------------------------
 
 
@@ -145,7 +144,7 @@ class TrainingTask:
             # Pull one batch.
             try:
                 _ = plain()  # populates batch_box via closure cell
-            except Exception:
+            except Exception:  # noqa: BLE001, S110 - ignore failures in batch population
                 pass
             # plain holds a private batch_box; use a fresh fetch from the
             # loader instead.

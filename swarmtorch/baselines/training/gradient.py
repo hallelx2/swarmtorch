@@ -17,7 +17,7 @@ from collections.abc import Callable
 from typing import Any
 
 import torch
-from torch.optim import SGD, Adam, AdamW, LBFGS, Optimizer, RMSprop
+from torch.optim import LBFGS, SGD, Adam, AdamW, Optimizer, RMSprop
 
 
 class GradientBaseline:
@@ -61,7 +61,7 @@ class GradientBaseline:
 
     def set_functional_closure(self, *_args: Any, **_kwargs: Any) -> None:
         """No-op — gradient baselines do not use the vmap fast path."""
-        return None
+        return
 
     def step(
         self, closure: Callable[[], torch.Tensor] | None = None

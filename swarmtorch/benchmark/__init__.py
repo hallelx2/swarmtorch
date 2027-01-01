@@ -9,6 +9,11 @@ precision.
 
 from swarmtorch.benchmark.budget import BudgetExceeded, FEBudgetTracker
 from swarmtorch.benchmark.hardware import hardware_info, print_banner
+from swarmtorch.benchmark.plots import (
+    convergence_plot,
+    critical_difference_diagram,
+)
+from swarmtorch.benchmark.report import aggregate_results, build_report
 from swarmtorch.benchmark.run import (
     BenchmarkConfig,
     RunResult,
@@ -21,27 +26,22 @@ from swarmtorch.benchmark.stats import (
     nemenyi_critical_difference,
     wilcoxon_test,
 )
-from swarmtorch.benchmark.plots import (
-    convergence_plot,
-    critical_difference_diagram,
-)
-from swarmtorch.benchmark.report import build_report, aggregate_results
 
 __all__ = [
+    "BenchmarkConfig",
     "BudgetExceeded",
     "FEBudgetTracker",
-    "BenchmarkConfig",
     "RunResult",
-    "load_results",
-    "run_one",
-    "seed_everything",
-    "hardware_info",
-    "print_banner",
-    "friedman_test",
-    "nemenyi_critical_difference",
-    "wilcoxon_test",
+    "aggregate_results",
+    "build_report",
     "convergence_plot",
     "critical_difference_diagram",
-    "build_report",
-    "aggregate_results",
+    "friedman_test",
+    "hardware_info",
+    "load_results",
+    "nemenyi_critical_difference",
+    "print_banner",
+    "run_one",
+    "seed_everything",
+    "wilcoxon_test",
 ]

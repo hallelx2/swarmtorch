@@ -7,7 +7,7 @@ from torch import nn
 
 cma = pytest.importorskip("cma")
 
-from swarmtorch.evolutionary.model_training.cmaes import CMAES  # noqa: E402
+from swarmtorch.evolutionary.model_training.cmaes import CMAES
 
 
 def test_cmaes_minimizes_quadratic():

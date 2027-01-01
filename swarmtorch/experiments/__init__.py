@@ -23,9 +23,9 @@ __all__ = [
     "OPERATOR_TAXONOMY",
     "PAPER_ALGORITHMS",
     "PAPER_HPO_SEARCHERS",
-    "build_algorithm_factory",
-    "run_sweep",
     "SYNTHETIC_FUNCTIONS",
     "SyntheticTask",
+    "build_algorithm_factory",
     "make_synthetic_tasks",
+    "run_sweep",
 ]

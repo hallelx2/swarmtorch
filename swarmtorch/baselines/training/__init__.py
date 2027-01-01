@@ -1,17 +1,17 @@
 from swarmtorch.baselines.training.gradient import (
-    GradientBaseline,
     AdamBaseline,
     AdamWBaseline,
-    SGDBaseline,
-    RMSpropBaseline,
+    GradientBaseline,
     LBFGSBaseline,
+    RMSpropBaseline,
+    SGDBaseline,
 )
 
 __all__ = [
-    "GradientBaseline",
     "AdamBaseline",
     "AdamWBaseline",
-    "SGDBaseline",
-    "RMSpropBaseline",
+    "GradientBaseline",
     "LBFGSBaseline",
+    "RMSpropBaseline",
+    "SGDBaseline",
 ]

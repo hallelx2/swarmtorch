@@ -24,7 +24,7 @@ def test_taxonomy_covers_every_paper_algorithm():
 
 def test_taxonomy_groups_distinct():
     seen: set[str] = set()
-    for group, names in OPERATOR_TAXONOMY.items():
+    for names in OPERATOR_TAXONOMY.values():
         for name in names:
             assert name not in seen, f"{name} appears in multiple groups"
             seen.add(name)

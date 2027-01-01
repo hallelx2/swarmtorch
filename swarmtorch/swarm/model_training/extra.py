@@ -1,5 +1,7 @@
 from typing import Any
+
 import torch
+
 from swarmtorch.base import SwarmOptimizer
 
 

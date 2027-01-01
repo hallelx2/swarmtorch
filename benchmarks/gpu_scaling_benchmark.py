@@ -9,11 +9,11 @@ This benchmark compares scaling behavior:
 - Pure Python/NumPy: Will scale poorly due to for-loops
 """
 
-import torch
-import numpy as np
 import time
-from typing import Dict
+
 import matplotlib.pyplot as plt
+import numpy as np
+import torch
 
 
 class GPUSpeedBenchmark:
@@ -29,7 +29,7 @@ class GPUSpeedBenchmark:
 
     def benchmark_swarmtorch(
         self, swarm_size: int, n_iterations: int, device: str = "cuda"
-    ) -> Dict:
+    ) -> dict:
         """Benchmark swarmtorch with given swarm size."""
 
         from swarmtorch import PSO
@@ -72,7 +72,7 @@ class GPUSpeedBenchmark:
             "device": device,
         }
 
-    def benchmark_numpy(self, swarm_size: int, n_iterations: int) -> Dict:
+    def benchmark_numpy(self, swarm_size: int, n_iterations: int) -> dict:
         """Benchmark pure numpy implementation (baseline)."""
 
         # Simple PSO-like implementation in numpy
@@ -210,7 +210,7 @@ class GPUSpeedBenchmark:
     def plot_scaling(self, results, swarm_sizes, cuda_available):
         """Plot scaling comparison."""
 
-        fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+        _fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
         # Time vs Swarm Size
         ax1 = axes[0]

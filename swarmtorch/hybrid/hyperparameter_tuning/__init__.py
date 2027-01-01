@@ -1,15 +1,15 @@
 from swarmtorch.base.generic_search import GenericSwarmSearch
 from swarmtorch.hybrid.model_training import (
     EHO,
-    ChickenSwarm,
-    SMA,
-    CatSwarm,
-    Cockroach,
-    Coati,
-    Gorilla,
-    GorillaTroopsOptimizer,
     JSO,
     KHA,
+    SMA,
+    CatSwarm,
+    ChickenSwarm,
+    Coati,
+    Cockroach,
+    Gorilla,
+    GorillaTroopsOptimizer,
 )
 
 
@@ -84,14 +84,14 @@ class GorillaTroopsOptimizerSearch(GenericSwarmSearch):
 
 
 __all__ = [
-    "EHOSearch",
-    "ChickenSwarmSearch",
-    "SMASearch",
     "CatSwarmSearch",
-    "CockroachSearch",
+    "ChickenSwarmSearch",
     "CoatiSearch",
+    "CockroachSearch",
+    "EHOSearch",
     "GorillaSearch",
     "GorillaTroopsOptimizerSearch",
     "JSOSearch",
     "KHASearch",
+    "SMASearch",
 ]

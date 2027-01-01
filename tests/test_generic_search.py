@@ -1,4 +1,5 @@
 from torch import nn
+
 from swarmtorch.base.generic_search import GenericSwarmSearch
 from swarmtorch.swarm.model_training.pso import PSO
 

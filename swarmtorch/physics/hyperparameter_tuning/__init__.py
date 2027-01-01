@@ -1,5 +1,5 @@
 from swarmtorch.base.generic_search import GenericSwarmSearch
-from swarmtorch.physics.model_training import SA, GSA, FPA
+from swarmtorch.physics.model_training import FPA, GSA, SA
 
 
 class SASearch(GenericSwarmSearch):
@@ -23,4 +23,4 @@ class FPASearch(GenericSwarmSearch):
         super().__init__(FPA, *args, **kwargs)
 
 
-__all__ = ["SASearch", "GSASearch", "FPASearch"]
+__all__ = ["FPASearch", "GSASearch", "SASearch"]

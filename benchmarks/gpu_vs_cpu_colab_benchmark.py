@@ -18,11 +18,12 @@ The benchmark measures:
   - Total throughput: evaluations per second
 """
 
-import time
 import json
-import torch
-import torch.nn as nn
+import time
+
 import numpy as np
+import torch
+from torch import nn
 
 # ── Helpers ──────────────────────────────────────────────────────────
 
@@ -91,7 +92,7 @@ def benchmark_optimizer(opt_class, opt_name, model_fn, input_dim,
     # Warmup (1 step, not timed)
     try:
         optimizer.step(closure)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return {"error": str(e), "optimizer": opt_name, "device": device}
 
     # Synchronize before timing
@@ -150,7 +151,7 @@ def run_full_benchmark():
     print()
 
     # Import SwarmTorch optimizers
-    from swarmtorch import PSO, GWO, DE, GA, HHO
+    from swarmtorch import DE, GA, GWO, HHO, PSO
 
     optimizers = [
         (PSO, "PSO"),

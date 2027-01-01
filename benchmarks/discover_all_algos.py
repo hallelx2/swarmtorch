@@ -16,13 +16,13 @@ for cat in categories:
     try:
         mod_train = importlib.import_module(f"swarmtorch.{cat}.model_training")
         train_algos[cat] = getattr(mod_train, "__all__", [])
-    except Exception:
+    except Exception:  # noqa: BLE001
         train_algos[cat] = []
 
     try:
         mod_tune = importlib.import_module(f"swarmtorch.{cat}.hyperparameter_tuning")
         tune_algos[cat] = getattr(mod_tune, "__all__", [])
-    except Exception:
+    except Exception:  # noqa: BLE001
         tune_algos[cat] = []
 
 print("=== Training Optimizers Found ===")

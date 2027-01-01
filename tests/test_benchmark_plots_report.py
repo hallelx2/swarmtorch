@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-
 from swarmtorch.benchmark import (
     aggregate_results,
     build_report,

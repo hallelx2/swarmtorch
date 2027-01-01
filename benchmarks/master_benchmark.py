@@ -1,11 +1,11 @@
-import torch
-import torch.nn as nn
-import torch.optim as optim
-import time
-import pandas as pd
-import matplotlib.pyplot as plt
 import importlib
+import time
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import torch
 from algo_registry import TRAIN_MAP, TUNE_MAP
+from torch import nn, optim
 
 # --- Configuration for Research Paper ---
 DEVICE = "cpu"
@@ -90,7 +90,7 @@ def run_full_training_benchmark():
 
                 try:
                     optimizer = opt_class(model.parameters(), swarm_size=SWARM_SIZE)
-                except Exception:
+                except Exception:  # noqa: BLE001
                     optimizer = opt_class(
                         model.parameters(), population_size=SWARM_SIZE
                     )
@@ -99,17 +99,19 @@ def run_full_training_benchmark():
                 last_loss = 0.0
                 while eval_count < BUDGET_TRAIN:
 
-                    def closure():
+                    def closure(
+                        _opt=optimizer, _model=model  # bind loop vars explicitly
+                    ):
                         nonlocal eval_count
                         eval_count += 1
-                        optimizer.zero_grad()
-                        loss = criterion(model(X), y)
+                        _opt.zero_grad()
+                        loss = criterion(_model(X), y)
                         return loss
 
                     try:
                         loss_tensor = optimizer.step(closure)
                         last_loss = loss_tensor.item()
-                    except Exception:
+                    except Exception:  # noqa: BLE001
                         break
                 results.append(
                     {
@@ -118,7 +120,7 @@ def run_full_training_benchmark():
                         "Final Loss": last_loss,
                     }
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"  FAILED {algo_name}: {e}")
 
     return pd.DataFrame(results)
@@ -174,7 +176,7 @@ def run_full_hpo_benchmark():
                         "Best Accuracy": 1.0 - tuner.best_score,
                     }
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 print(f"  FAILED {algo_name}: {e}")
 
     return pd.DataFrame(results)

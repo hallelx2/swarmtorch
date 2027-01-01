@@ -8,19 +8,19 @@ gradient, Bayesian) candidates without special-casing.
 """
 
 from swarmtorch.baselines.training import (
-    GradientBaseline,
     AdamBaseline,
     AdamWBaseline,
-    SGDBaseline,
-    RMSpropBaseline,
+    GradientBaseline,
     LBFGSBaseline,
+    RMSpropBaseline,
+    SGDBaseline,
 )
 
 __all__ = [
-    "GradientBaseline",
     "AdamBaseline",
     "AdamWBaseline",
-    "SGDBaseline",
-    "RMSpropBaseline",
+    "GradientBaseline",
     "LBFGSBaseline",
+    "RMSpropBaseline",
+    "SGDBaseline",
 ]

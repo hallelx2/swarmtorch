@@ -1,14 +1,14 @@
 from swarmtorch.base.generic_search import GenericSwarmSearch
 from swarmtorch.evolutionary.model_training import (
-    DE,
-    GA,
-    CEM,
-    PFA,
     ARS,
-    FDA,
     CA,
-    PBIL,
+    CEM,
     CMAES,
+    DE,
+    FDA,
+    GA,
+    PBIL,
+    PFA,
 )
 
 
@@ -76,13 +76,13 @@ class CMAESSearch(GenericSwarmSearch):
 
 
 __all__ = [
-    "DESearch",
-    "GASearch",
-    "CEMSearch",
-    "PFASearch",
     "ARSSearch",
-    "FDASearch",
     "CASearch",
-    "PBILSearch",
+    "CEMSearch",
     "CMAESSearch",
+    "DESearch",
+    "FDASearch",
+    "GASearch",
+    "PBILSearch",
+    "PFASearch",
 ]
